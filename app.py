@@ -21,10 +21,35 @@ class TaskManagerApp(App):
     #dashboard {
         width: 100%;
         height: 1fr;
-        margin: 0;
-        padding: 2 3;
+        padding: 1;
         border: round purple;
         background: #181825;
+    }
+
+    #sidebar {
+        width: 24;
+        height: 1fr;
+        padding: 1;
+        border: round #45475a;
+        background: #1e1e2e;
+    }
+
+    #sidebar-title {
+        color: #cba6f7;
+        text-style: bold;
+        text-align: center;
+        height: 3;
+    }
+
+    #sidebar Button {
+        width: 100%;
+        margin-bottom: 1;
+    }
+
+    #main-panel {
+        width: 1fr;
+        height: 1fr;
+        padding: 1 2;
     }
 
     #title {
@@ -34,10 +59,33 @@ class TaskManagerApp(App):
         height: 3;
     }
 
+    #stats {
+        height: 5;
+        margin-bottom: 1;
+    }
+
+    .stat-box {
+        width: 1fr;
+        border: round #45475a;
+        padding: 0 1;
+        content-align: center middle;
+    }
+
+    .stat-value {
+        color: #cba6f7;
+        text-style: bold;
+        text-align: center;
+    }
+
+    .stat-label {
+        color: #a6adc8;
+        text-align: center;
+    }
+
     #task-list {
         border: round #45475a;
         height: 1fr;
-        min-height: 15;
+        min-height: 10;
         padding: 1 2;
         color: #cdd6f4;
     }
@@ -64,30 +112,54 @@ class TaskManagerApp(App):
     def __init__(self):
         super().__init__()
         self.tasks = load_tasks()
+        self.current_view = "all"
 
     def compose(self) -> ComposeResult:
         yield Header()
 
-        with Vertical(id="dashboard"):
-            yield Static("TASK MANAGER", id="title")
-            yield Static("", id="task-list")
+        with Horizontal(id="dashboard"):
 
-            with Horizontal():
-                yield Input(
-                    placeholder="Enter a task...",
-                    id="task-title"
-                )
-                yield Button("Add Task", id="add")
+            with Vertical(id="sidebar"):
+                yield Static("WORKSPACE", id="sidebar-title")
+                yield Button("Dashboard", id="nav-dashboard")
+                yield Button("All Tasks", id="nav-all")
+                yield Button("Pending", id="nav-pending")
+                yield Button("Completed", id="nav-completed")
 
-            with Horizontal():
-                yield Input(
-                    placeholder="Enter task number...",
-                    id="task-number"
-                )
-                yield Button("Complete", id="complete")
-                yield Button("Delete", id="delete")
+            with Vertical(id="main-panel"):
+                yield Static("TASK MANAGER", id="title")
 
-            yield Static("Ready", id="status")
+                with Horizontal(id="stats"):
+                    with Vertical(classes="stat-box"):
+                        yield Static("0", id="total-count", classes="stat-value")
+                        yield Static("TOTAL", classes="stat-label")
+
+                    with Vertical(classes="stat-box"):
+                        yield Static("0", id="completed-count", classes="stat-value")
+                        yield Static("COMPLETED", classes="stat-label")
+
+                    with Vertical(classes="stat-box"):
+                        yield Static("0", id="pending-count", classes="stat-value")
+                        yield Static("PENDING", classes="stat-label")
+
+                yield Static("", id="task-list")
+
+                with Horizontal():
+                    yield Input(
+                        placeholder="Enter a task...",
+                        id="task-title"
+                    )
+                    yield Button("Add Task", id="add")
+
+                with Horizontal():
+                    yield Input(
+                        placeholder="Enter task number...",
+                        id="task-number"
+                    )
+                    yield Button("Complete", id="complete")
+                    yield Button("Delete", id="delete")
+
+                yield Static("Ready", id="status")
 
         yield Footer()
 
@@ -95,19 +167,59 @@ class TaskManagerApp(App):
         self.refresh_tasks()
 
     def refresh_tasks(self):
+        total = len(self.tasks)
+        completed = sum(1 for task in self.tasks if task["completed"])
+        pending = total - completed
+
+        self.query_one("#total-count", Static).update(str(total))
+        self.query_one("#completed-count", Static).update(str(completed))
+        self.query_one("#pending-count", Static).update(str(pending))
+
         display = "YOUR TASKS\n\n"
 
-        if not self.tasks:
+        if self.current_view == "pending":
+            visible_tasks = [
+                (index, task)
+                for index, task in enumerate(self.tasks, start=1)
+                if not task["completed"]
+            ]
+
+        elif self.current_view == "completed":
+            visible_tasks = [
+                (index, task)
+                for index, task in enumerate(self.tasks, start=1)
+                if task["completed"]
+            ]
+
+        else:
+            visible_tasks = list(enumerate(self.tasks, start=1))
+
+        if not visible_tasks:
             display += "No tasks available."
         else:
-            for index, task in enumerate(self.tasks, start=1):
+            for index, task in visible_tasks:
                 status = "✓" if task["completed"] else "○"
                 display += f"{index}. {status}  {task['title']}\n"
 
         self.query_one("#task-list", Static).update(display)
 
     def on_button_pressed(self, event: Button.Pressed):
-        if event.button.id == "add":
+        button_id = event.button.id
+
+        navigation = {
+            "nav-dashboard": "all",
+            "nav-all": "all",
+            "nav-pending": "pending",
+            "nav-completed": "completed"
+        }
+
+        if button_id in navigation:
+            self.current_view = navigation[button_id]
+            self.refresh_tasks()
+            self.show_status("View changed.")
+            return
+
+        if button_id == "add":
             title_input = self.query_one("#task-title", Input)
             title = title_input.value
 
@@ -119,10 +231,10 @@ class TaskManagerApp(App):
             else:
                 self.show_status("Task name cannot be empty.")
 
-        elif event.button.id == "complete":
+        elif button_id == "complete":
             self.update_task("complete")
 
-        elif event.button.id == "delete":
+        elif button_id == "delete":
             self.update_task("delete")
 
     def update_task(self, action):
