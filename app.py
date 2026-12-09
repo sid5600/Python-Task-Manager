@@ -128,6 +128,10 @@ class TaskManagerApp(App):
 
             with Vertical(id="main-panel"):
                 yield Static("TASK MANAGER", id="title")
+                yield Input(
+                    placeholder="Search tasks...",
+                    id="search-input"
+                )
 
                 with Horizontal(id="stats"):
                     with Vertical(classes="stat-box"):
@@ -176,6 +180,7 @@ class TaskManagerApp(App):
         self.query_one("#pending-count", Static).update(str(pending))
 
         display = "YOUR TASKS\n\n"
+        search_query = self.query_one("#search-input,Input").value.strip().lower()
 
         if self.current_view == "pending":
             visible_tasks = [
