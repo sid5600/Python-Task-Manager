@@ -9,9 +9,30 @@ A terminal-based task management application built with Python. It provides a co
 - Mark tasks as completed
 - Delete tasks
 - Persistent storage using JSON
-- Interactive terminal user interface
+- Interactive terminal dashboard
+- Dashboard with live task statistics
+- Sidebar navigation
+- Filter tasks by All, Pending and Completed
+- Live task search
 - Modular Python architecture
 - Automated unit tests
+
+## Screenshots
+
+### Dashboard
+![Task Manager Dashboard](screenshots/dashboard.png)
+
+### All Tasks
+![All Tasks](screenshots/all-tasks.png)
+
+### Pending Tasks
+![Pending Tasks](screenshots/pending-tasks.png)
+
+### Completed Tasks
+![Completed Tasks](screenshots/completed-tasks.png)
+
+### Search
+![Search Tasks](screenshots/search.png)
 
 ## Tech Stack
 
@@ -33,6 +54,12 @@ Python-Task-Manager/
 ├── README.md
 ├── .gitignore
 ├── test_operations.py
+│
+├── screenshots/
+│   ├── dashboard.png
+│   ├── all-tasks.png
+│   ├── pending-tasks.png
+│   └── search.png
 │
 └── task_manager/
     ├── __init__.py
@@ -86,14 +113,14 @@ python3 -m unittest test_operations -v
 
 Tasks are stored locally in `tasks.json` using JSON persistence.
 
-The task data file is excluded from Git tracking.
+The task data file is excluded from Git tracking to avoid uploading personal task data.
 
 ## Author
 
-Siddhant Kumar Singh
+**Siddhant Kumar Singh**
 
 GitHub: [@sid5600](https://github.com/sid5600)
 
 ---
 
-This project was developed as a hands-on Python learning project, focusing on modular programming, file handling, testing and terminal UI development.
+This project was developed as a hands-on Python learning project, focusing on modular programming, file handling, data persistence, automated testing and terminal UI development.

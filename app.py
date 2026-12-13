@@ -182,23 +182,21 @@ class TaskManagerApp(App):
         display = "YOUR TASKS\n\n"
         search_query = self.query_one("#search-input,Input").value.strip().lower()
 
-        if self.current_view == "pending":
-            visible_tasks = [
-                (index, task)
-                for index, task in enumerate(self.tasks, start=1)
-                if not task["completed"]
-            ]
+        visible_tasks = []
 
-        elif self.current_view == "completed":
-            visible_tasks = [
-                (index, task)
-                for index, task in enumerate(self.tasks, start=1)
-                if task["completed"]
-            ]
+        for index, task in enumerate(self.tasks, start=1):
+                title = task["title"].lower()
 
-        else:
-            visible_tasks = list(enumerate(self.tasks, start=1))
+                if search_query and search_query not in title:
+                    continue
 
+                if self.current_view == "pending" and task["completed"]:
+                    continue
+
+                if self.current_view == "completed" and not task["completed"]:
+                    continue
+
+                visible_tasks.append((index, task))
         if not visible_tasks:
             display += "No tasks available."
         else:
@@ -207,6 +205,14 @@ class TaskManagerApp(App):
                 display += f"{index}. {status}  {task['title']}\n"
 
         self.query_one("#task-list", Static).update(display)
+
+    
+
+
+    def on_input_changed(self, event: Input.Changed):
+        if event.input.id == "search-input":
+            self.refresh_tasks()
+
 
     def on_button_pressed(self, event: Button.Pressed):
         button_id = event.button.id
