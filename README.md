@@ -20,18 +20,23 @@ A terminal-based task management application built with Python. It provides a co
 ## Screenshots
 
 ### Dashboard
+
 ![Task Manager Dashboard](screenshots/dashboard.png)
 
 ### All Tasks
+
 ![All Tasks](screenshots/all-tasks.png)
 
 ### Pending Tasks
+
 ![Pending Tasks](screenshots/pending-tasks.png)
 
 ### Completed Tasks
+
 ![Completed Tasks](screenshots/completed-tasks.png)
 
 ### Search
+
 ![Search Tasks](screenshots/search.png)
 
 ## Tech Stack
@@ -54,11 +59,13 @@ Python-Task-Manager/
 ├── README.md
 ├── .gitignore
 ├── test_operations.py
+├── test_json.py
 │
 ├── screenshots/
 │   ├── dashboard.png
 │   ├── all-tasks.png
 │   ├── pending-tasks.png
+│   ├── completed-tasks.png
 │   └── search.png
 │
 └── task_manager/
@@ -117,7 +124,7 @@ The task data file is excluded from Git tracking to avoid uploading personal tas
 
 ## Author
 
-**Siddhant Kumar Singh**
+Siddhant Kumar Singh
 
 GitHub: [@sid5600](https://github.com/sid5600)
 
